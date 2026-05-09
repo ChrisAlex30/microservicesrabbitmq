@@ -16,9 +16,7 @@ services:
     - rabbitmq-data:/var/lib/rabbitmq
 
   user-service:
-    # image: chisalex30/user-service:v1
-    build: ./user-service
-    container_name: user-service
+    image: chisalex30/user-service:v1
     ports:
       - "4000:4000"
     environment:
@@ -29,8 +27,7 @@ services:
       - rabbitmq
   
   task-service:
-    build: ./task-service
-    container_name: task-service
+    image: chisalex30/task-service:v1
     environment:
       - RABBITMQ_URL=amqp://rabbitmq
     depends_on:
