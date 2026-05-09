@@ -1,0 +1,41 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: mongo-local
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+  
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+    - rabbitmq-data:/var/lib/rabbitmq
+
+  user-service:
+    # image: chisalex30/user-service:v1
+    build: ./user-service
+    container_name: user-service
+    ports:
+      - "4000:4000"
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/userservice
+      - RABBITMQ_URL=amqp://rabbitmq
+    depends_on:
+      - mongo
+      - rabbitmq
+  
+  task-service:
+    build: ./task-service
+    container_name: task-service
+    environment:
+      - RABBITMQ_URL=amqp://rabbitmq
+    depends_on:
+      - rabbitmq
+
+volumes:
+  mongo-data:
+  rabbitmq-data:
